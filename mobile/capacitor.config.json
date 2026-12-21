@@ -1,0 +1,12 @@
+{
+  "appId": "app.pixpair.mobile",
+  "appName": "Pixpair",
+  "webDir": "../web",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#16141f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pixpair</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button class="ib" data-act="menu" title="Menü"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div id="title"><span id="docname">Pixpair</span><small id="docsize">16×16</small></div>
+    <button class="ib live" data-act="live" data-status="off" title="Canlı mod"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9 15h6"/></svg><i></i></button>
+    <button class="ib" data-act="undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib" data-act="redo" title="Yinele (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="ib" data-act="grid" title="Izgara (#)"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
+    <button class="ib" data-act="mirror" title="Ayna simetri"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M8 6 3 12l5 6zM16 6l5 6-5 6z"/></svg></button>
+    <button class="ib" data-act="fit" title="Ekrana sığdır (0)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button class="ib primary" data-act="export" title="Dışa aktar"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button>
+  </header>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="zoominfo"></div>
+    <div id="livetag" hidden>CANLI</div>
+    <div id="toast" hidden></div>
+  </main>
+
+  <nav id="tools">
+    <button class="tool" data-tool="pencil" title="Kalem (B)"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/></svg><span>Kalem</span></button>
+    <button class="tool" data-tool="eraser" title="Silgi (E)"><svg viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l6 6-9 9zM9 21h12"/></svg><span>Silgi</span></button>
+    <button class="tool" data-tool="fill" title="Boya kovası (G)"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7-7 7z"/><path d="M20 16c0 1.5 1 2 1 3a1 1 0 0 1-2 0c0-1 1-1.5 1-3z"/></svg><span>Doldur</span></button>
+    <button class="tool" data-tool="line" title="Çizgi (L)"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/></svg><span>Çizgi</span></button>
+    <button class="tool" data-tool="rect" title="Dikdörtgen (U)"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/></svg><span>Kare</span></button>
+    <button class="tool" data-tool="ellipse" title="Daire (O)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="7"/></svg><span>Daire</span></button>
+    <button class="tool" data-tool="picker" title="Renk seçici (I)"><svg viewBox="0 0 24 24"><path d="m14 4 6 6M17 7l-9 9-4 1 1-4 9-9"/></svg><span>Damla</span></button>
+    <button class="tool" data-tool="move" title="Taşı (M)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Taşı</span></button>
+    <button class="tool" data-tool="hand" title="Kaydır (H / Boşluk)"><svg viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/></svg><span>Kaydır</span></button>
+    <div class="sep"></div>
+    <button class="opt" data-act="brush" title="Fırça boyutu"><b id="brushlbl">1</b><span>Fırça</span></button>
+    <button class="opt" data-act="filled" title="Dolu şekil"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z" class="fillme"/></svg><span>Dolu</span></button>
+  </nav>
+
+  <section id="palette">
+    <div id="cur" title="Seçili renk"></div>
+    <div id="swatches"></div>
+    <button class="ib small" data-act="addcolor" title="Renk ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib small" data-act="palettes" title="Hazır paletler"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-1-.8-1.4-.8-2.3 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.9-4-8.8-9-8.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></button>
+  </section>
+
+  <section id="frames">
+    <button class="ib small" data-act="play" title="Oynat"><svg viewBox="0 0 24 24" id="playicon"><path d="M7 4v16l13-8z"/></svg></button>
+    <div id="framelist"></div>
+    <button class="ib small" data-act="addframe" title="Yeni kare"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib small" data-act="dupframe" title="Kareyi kopyala"><svg viewBox="0 0 24 24"><path d="M8 8h12v12H8z"/><path d="M4 16V4h12"/></svg></button>
+    <button class="ib small" data-act="delframe" title="Kareyi sil"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    <button class="ib small" data-act="onion" title="Soğan zarı (önceki kare)"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6" opacity=".5"/></svg></button>
+  </section>
+</div>
+
+<!-- side menu -->
+<div id="menu" class="sheet" hidden>
+  <div class="sheet-body">
+    <h2>Pixpair</h2>
+    <button data-act="new">🆕 Yeni sprite</button>
+    <button data-act="open">📂 Dosya aç (PNG / .pxl.json / .txt)</button>
+    <button data-act="live">🤖 Canlı mod (agent'ı izle)</button>
+    <button data-act="paste">📋 Agent çıktısını yapıştır</button>
+    <button data-act="copytext">🤖 Agent için metin olarak kopyala</button>
+    <button data-act="resize">📐 Tuval boyutu</button>
+    <button data-act="flipx">↔️ Yatay çevir</button>
+    <button data-act="flipy">↕️ Dikey çevir</button>
+    <button data-act="clear">🧹 Kareyi temizle</button>
+    <button data-act="help">❔ Kısayollar ve yardım</button>
+    <p class="muted">Çalışman bu cihazda otomatik kaydedilir.</p>
+  </div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgform"></form></dialog>
+<input type="file" id="fileinput" accept=".png,.json,.txt,image/png,application/json,text/plain" hidden>
+<input type="color" id="colorinput" hidden>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "k": "#181425",
+    "w": "#dce4ec",
+    "g": "#5ca840",
+    "G": "#346e2c",
+    "l": "#aae678"
+  },
+  "frames": [
+    { "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......kkkk......",
+      "....kkllggkk....",
+      "...klllgggggk...",
+      "..klwlgggggggk..",
+      "..kggkggggkggk..",
+      ".kgggkggggkgggk.",
+      ".kgggggggggggGk.",
+      ".kggggggGGGgGGk.",
+      ".kGgggGGGGGGGGk.",
+      "..kkkkkkkkkkkk..",
+      "................"
+    ] },
+    { "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....kkllggkk....",
+      "...klllgggggk...",
+      "..klwlgggggggk..",
+      "..kggkggggkggk..",
+      ".kgggkggggkgggk.",
+      "kgggggggggggggGk",
+      "kgGGGGGGGGGGGGgk",
+      ".kkkkkkkkkkkkkk.",
+      "................",
+      "................"
+    ] }
+  ]
+}

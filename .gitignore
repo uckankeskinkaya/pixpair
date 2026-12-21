@@ -1,0 +1,14 @@
+node_modules/
+sprites/
+*.log
+desktop/bundle/
+desktop/dist/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/app/src/main/assets/public/
+mobile/android/app/src/main/assets/capacitor.config.json
+mobile/android/app/src/main/assets/capacitor.plugins.json
+mobile/android/capacitor-cordova-android-plugins/
+mobile/android/local.properties
+.DS_Store

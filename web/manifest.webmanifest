@@ -1,0 +1,17 @@
+{
+  "name": "Pixpair — AI ile pixel art",
+  "short_name": "Pixpair",
+  "description": "Agent'ların kodla çizdiği pixel art'ı canlı izle, düzelt, PNG olarak al.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#16141f",
+  "theme_color": "#16141f",
+  "lang": "tr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

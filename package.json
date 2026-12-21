@@ -1,0 +1,14 @@
+{
+  "name": "pixpair",
+  "version": "0.1.0",
+  "description": "AI agent'ların kodla pixel art çizdiği, senin de canlı izleyip düzeltebildiğin bedava pixel art editörü",
+  "type": "module",
+  "bin": { "pixpair": "cli/pxl.mjs" },
+  "files": ["cli", "web", "AGENTS.md", "README.md"],
+  "scripts": {
+    "start": "node cli/pxl.mjs serve --open",
+    "test": "node test/run.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
