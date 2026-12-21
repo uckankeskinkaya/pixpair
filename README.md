@@ -43,7 +43,19 @@ Claude Code için tek satır: `claude mcp add pixpair -- npx -y pixpair mcp`
 
 MCP araçları: `pixel_new`, `pixel_draw`, `pixel_set`, `pixel_view` (agent'a resmi gösterir), `pixel_export`, `pixel_list`.
 
-### Telefondan izle
+### ☁️ Bulut odası: her yerden izle
+
+Agent bulutta çalışıyorsa (claude.ai/code, Codespaces...) ya da sen başka bir ağdaysan:
+
+```bash
+npx pixpair cloud        # oda kodu verir, ör. K7P2X-M9QAB
+```
+
+Uygulamada 🤖 **Canlı mod → Bulut odası**'na kodu yaz. Agent'ın çizdiği her şey telefonuna canlı gelir, senin düzeltmelerin agent'a geri gider.
+Oda kodu şifre gibidir: kodu bilen odayı görebilir. Kendi sunucunu kurmak istersen `supabase/relay.sql`'i kendi Supabase projende çalıştır,
+`PIXPAIR_RELAY_URL` ve `PIXPAIR_RELAY_KEY` değişkenlerini ayarla.
+
+### Telefondan izle (aynı Wi-Fi)
 
 ```bash
 npx pixpair serve --lan
@@ -85,6 +97,7 @@ pixpair show <ad>                     metin olarak göster
 pixpair preview <ad>                  agent için büyük, ızgaralı PNG
 pixpair export <ad> --scale 1 [--sheet] -o out.png
 pixpair mcp                           MCP sunucusu
+pixpair cloud [KOD] [--off]            bulut odası (her yerden canlı izleme)
 ```
 
 ## Format (`.pxl.json` / metin)

@@ -12,7 +12,7 @@ import { exportPNG, previewPNG } from "./render.mjs";
 const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "web");
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml" };
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 export function safeName(n) {
   n = decodeURIComponent(String(n)).replace(/\.pxl\.json$/i, "").trim();

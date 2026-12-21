@@ -1,7 +1,7 @@
 {
   "name": "pixpair-desktop",
   "productName": "Pixpair",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pixpair masaüstü uygulaması",
   "main": "main.cjs",
   "private": true,

@@ -22,6 +22,16 @@ npx pixpair ops-help                 # every drawing op
 If `npx pixpair serve` is running, the CLI and MCP send changes to it and the app shows them live.
 Without a server they edit `sprites/<name>.pxl.json` directly.
 
+**Running in a cloud sandbox, or the user is on another network/phone?** Use a cloud room:
+
+```bash
+npx pixpair cloud          # prints a room code like K7P2X-M9QAB and saves it to .pixpair-room
+```
+
+Give the code to the user: in the app, 🤖 Live mode → Cloud room → enter the code. From then on every
+CLI/MCP command run in this folder goes through the room, the user watches live, and their fixes come back
+to you (always re-read with `show`/`pixel_view` before continuing). `npx pixpair cloud --off` stops it.
+
 ## The format
 
 ```

@@ -1,6 +1,6 @@
 {
   "name": "pixpair",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "AI agent'ların kodla pixel art çizdiği, senin de canlı izleyip düzeltebildiğin bedava pixel art editörü",
   "type": "module",
   "bin": { "pixpair": "cli/pxl.mjs" },

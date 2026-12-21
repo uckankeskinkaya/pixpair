@@ -4,8 +4,8 @@
 // Works in browsers and in Node 18+ (fetch). Receiving live updates uses WebSocket (browsers, Node 22+).
 
 export const DEFAULT_RELAY = {
-  url: "",  // filled in by scripts/set-relay.mjs
-  key: "",  // publishable key: safe to ship, access is limited by the database functions
+  url: "https://yjxaefrlouedmcxjnhrh.supabase.co",  // filled in by scripts/set-relay.mjs
+  key: "sb_publishable_7e7TMhVj4D7M8qxyQgXHMg_94prmG6g",  // publishable key: safe to ship, access is limited by the database functions
 };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
