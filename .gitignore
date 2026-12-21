@@ -12,3 +12,4 @@ mobile/android/app/src/main/assets/capacitor.plugins.json
 mobile/android/capacitor-cordova-android-plugins/
 mobile/android/local.properties
 .DS_Store
+.pixpair-room

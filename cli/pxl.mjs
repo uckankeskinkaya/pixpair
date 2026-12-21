@@ -8,7 +8,8 @@ import { spawn } from "node:child_process";
 import { parsePxl, serializePxl, serializeText, applyOps, newDoc, PALETTES, OPS_HELP } from "../web/pxl.js";
 import { exportPNG, previewPNG } from "./render.mjs";
 import { startServer, VERSION } from "./server.mjs";
-import { makeClient } from "./client.mjs";
+import { makeClient, roomConfig, ROOM_FILE } from "./client.mjs";
+import { newRoomCode, normRoom, DEFAULT_RELAY } from "../web/relay.js";
 
 const argv = process.argv.slice(2);
 const flags = {};
@@ -67,6 +68,8 @@ const HELP = `pixpair ${VERSION} — AI agent'lar için pixel art
   pixpair list
   pixpair ops-help                         tüm çizim komutları
   pixpair mcp                              MCP sunucusu (Claude Desktop, Cursor vs. için)
+  pixpair cloud [KOD] [--new] [--off]      bulut odası: agent nerede çalışırsa çalışsın
+                                            uygulamadan canlı izle (telefon, başka ağ)
 
 Paletler: ${Object.keys(PALETTES).join(", ")}
 `;
@@ -141,6 +144,22 @@ Paletler: ${Object.keys(PALETTES).join(", ")}
     case "mcp": {
       const { runMcp } = await import("./mcp.mjs");
       await runMcp({ dir: DIR, base: BASE });
+      break;
+    }
+    case "cloud": {
+      if (flags.off) {
+        if (fs.existsSync(ROOM_FILE)) fs.unlinkSync(ROOM_FILE);
+        console.log("Bulut odası kapatıldı. Çizimler artık sadece bu bilgisayarda.");
+        break;
+      }
+      const cur = roomConfig();
+      if (!DEFAULT_RELAY.url && !process.env.PIXPAIR_RELAY_URL && !cur?.url) die("Bulut sunucusu ayarlanmamış (PIXPAIR_RELAY_URL / PIXPAIR_RELAY_KEY).");
+      const room = pos[0] ? normRoom(pos[0]) : cur && !flags.new ? cur.room : newRoomCode();
+      fs.writeFileSync(ROOM_FILE, JSON.stringify({ room }, null, 2) + "\n");
+      console.log(`\n  ☁️  Bulut odası: ${room}\n`);
+      console.log("  Uygulamada: 🤖 Canlı mod → Bulut odası → bu kodu gir.");
+      console.log("  Bu klasördeki pixpair komutları ve MCP artık her çizimi odaya gönderir.");
+      console.log("  Kapatmak için: pixpair cloud --off\n");
       break;
     }
     case "ops-help": console.log(OPS_HELP); break;

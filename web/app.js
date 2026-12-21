@@ -3,6 +3,7 @@ import {
   frameToRGBA, docFromRGBA, normHex, ensureKeys, cloneDoc,
   linePts, rectPts, ellipsePts, floodFill as flood,
 } from "./pxl.js";
+import { makeRelay, normRoom, DEFAULT_RELAY } from "./relay.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -750,13 +751,15 @@ function flip(axis) {
 // Watches the agent draw (pixel-by-pixel replay) and sends your own fixes back.
 const CLIENT = Math.random().toString(36).slice(2, 10);
 const LIVE_KEY = "pixpair.server";
+const ROOM_KEY = "pixpair.room";
 let anim = null;
 let pendingRemote = null;
 
 const live = {
-  base: null, es: null, bound: null, follow: true, sprites: [], active: null, status: "off", pushT: null,
+  base: null, es: null, relay: null, unsub: null, bound: null, follow: true, sprites: [], active: null, status: "off", pushT: null,
 
   async detect() {
+    try { const r = localStorage.getItem(ROOM_KEY); if (r && await this.joinRoom(r, true)) return; } catch {}
     const cands = [];
     if (location.protocol.startsWith("http")) cands.push(location.origin);
     try { const s = localStorage.getItem(LIVE_KEY); if (s) cands.push(s); } catch {}
@@ -787,9 +790,40 @@ const live = {
     if (!quiet) toast("Canlı bağlantı kuruldu 🟢");
     return true;
   },
+  // cloud room: agent anywhere (even a cloud sandbox) -> relay -> this app
+  async joinRoom(code, quiet) {
+    let relay;
+    try {
+      relay = makeRelay({ room: normRoom(code) });
+      this.sprites = await relay.list();
+    } catch (e) { if (!quiet) toast("Odaya bağlanılamadı: " + e.message); return false; }
+    this.disconnect(true);
+    this.relay = relay;
+    this.base = "☁️ " + relay.room;
+    try { localStorage.setItem(ROOM_KEY, relay.room); } catch {}
+    this.status = "retry";
+    this.unsub = relay.subscribe(
+      (p) => { this.handle({ type: "update", ...p }); this.refreshList(); },
+      (st) => { this.status = st; this.render(); });
+    const latest = this.sprites.find((s) => s.source === "agent") || this.sprites[0];
+    this.active = latest?.name || null;
+    if (this.follow && latest) this.open(latest.name);
+    this.render();
+    if (!quiet) toast(`Bulut odasına bağlandın: ${relay.room} ☁️`);
+    return true;
+  },
+  refreshList() {
+    clearTimeout(this.listT);
+    this.listT = setTimeout(async () => {
+      if (!this.relay) return;
+      try { this.sprites = await this.relay.list(); if ($("#dlg").open && $("#livelist")) renderLiveList(); } catch {}
+    }, 800);
+  },
   disconnect(silent) {
     if (this.es) this.es.close();
-    this.es = null; this.base = null; this.bound = null; this.status = "off";
+    if (this.unsub) this.unsub();
+    if (this.relay) { try { localStorage.removeItem(ROOM_KEY); } catch {} }
+    this.es = null; this.unsub = null; this.relay = null; this.base = null; this.bound = null; this.status = "off";
     this.render();
     if (!silent) toast("Canlı bağlantı kapatıldı");
   },
@@ -801,6 +835,7 @@ const live = {
       this.render();
     } else if (m.type === "update") {
       if (m.client === CLIENT) return;
+      if (m.source !== "app") this.active = m.name;
       if (m.name !== this.bound) {
         if (!(this.follow && m.source !== "app")) return;
         this.bound = m.name;
@@ -811,10 +846,18 @@ const live = {
   async open(name) {
     if (!this.base) return;
     try {
-      const r = await fetch(`${this.base}/api/sprites/${encodeURIComponent(name)}`);
-      if (!r.ok) throw new Error((await r.json()).error);
+      let text;
+      if (this.relay) {
+        const row = await this.relay.get(name);
+        if (!row) throw new Error("odada yok");
+        text = row.pxl;
+      } else {
+        const r = await fetch(`${this.base}/api/sprites/${encodeURIComponent(name)}`);
+        if (!r.ok) throw new Error((await r.json()).error);
+        text = await r.text();
+      }
       this.bound = name;
-      const doc = parsePxl(await r.text());
+      const doc = parsePxl(text);
       applyRemote(name, null, [], 0, doc);
       this.render();
     } catch (e) { toast("Açılamadı: " + e.message); }
@@ -828,11 +871,15 @@ const live = {
   push() {
     if (!this.base || !this.bound || anim) return;
     clearTimeout(this.pushT);
-    this.pushT = setTimeout(() => this.pushNow(), 250);
+    this.pushT = setTimeout(() => this.pushNow(), this.relay ? 700 : 250);
   },
   async pushNow() {
     if (!this.base || !this.bound) return;
     try {
+      if (this.relay) {
+        await this.relay.put(this.bound, serializePxl(S.doc), { w: S.doc.w, h: S.doc.h, frames: S.doc.frames.length }, { source: "app", client: CLIENT });
+        return;
+      }
       const r = await fetch(`${this.base}/api/sprites/${encodeURIComponent(this.bound)}`, {
         method: "PUT", headers: { "content-type": "application/json", "x-client": CLIENT }, body: serializePxl(S.doc) });
       if (!r.ok) throw new Error((await r.json()).error);
@@ -896,14 +943,19 @@ function liveDialog() {
   showDialog(`<h3>Canlı mod 🤖</h3>
     <p class="muted" style="margin:0">Bilgisayarda <code>npx pixpair serve</code> çalıştır. Agent çizdikçe burada piksel piksel görürsün, senin düzeltmelerin de agent'a gider.
     Telefondan bağlanmak için <code>--lan</code> ekle ve yazan adresi gir.</p>
-    <label>Sunucu adresi<input type="text" id="lurl" value="${live.base || (location.protocol.startsWith("http") ? location.origin : "http://192.168.1.?:4747")}" inputmode="url"></label>
-    <div class="row">${on ? `<button class="btn" value="off">Bağlantıyı kes</button>` : ""}<button class="btn primary" value="connect">${on ? "Yeniden bağlan" : "Bağlan"}</button></div>
+    ${on ? `<p style="margin:0">Bağlı: <b>${esc(live.base)}</b></p>` : ""}
+    ${DEFAULT_RELAY.url ? `<label>☁️ Bulut odası (agent bulutta ya da başka ağda çalışıyorsa)<input type="text" id="lroom" placeholder="K7P2X-M9QAB" autocapitalize="characters" value="${live.relay ? live.relay.room : ""}"></label>
+    <div class="row"><button class="btn primary" value="room">Odaya katıl</button></div>
+    <p class="muted" style="margin:0">Agent'a <code>pixpair cloud</code> çalıştırmasını söyle, verdiği kodu buraya yaz.</p>` : ""}
+    <label>🖥️ Yerel sunucu adresi (aynı bilgisayar / Wi-Fi)<input type="text" id="lurl" value="${live.relay ? "" : live.base || (location.protocol.startsWith("http") ? location.origin : "http://192.168.1.?:4747")}" inputmode="url"></label>
+    <div class="row">${on ? `<button class="btn" value="off">Bağlantıyı kes</button>` : ""}<button class="btn" value="connect">${on && !live.relay ? "Yeniden bağlan" : "Bağlan"}</button></div>
     ${on ? `<label class="check"><input type="checkbox" id="lfollow" ${live.follow ? "checked" : ""}> Agent'ı takip et (çizdiği sprite'a otomatik geç)</label>
     <label>Sunucudaki sprite'lar</label><div id="livelist"></div>
     <div class="row"><input type="text" id="lsave" placeholder="ad" value="${S.name}"><button class="btn" value="saveas">Bu çizimi sunucuya kaydet</button></div>` : ""}
     <div class="row"><button class="btn" value="cancel">Kapat</button></div>`,
     (v, f) => {
       if (v === "connect") { live.connect($("#lurl", f).value); }
+      else if (v === "room") { live.joinRoom($("#lroom", f).value); }
       else if (v === "off") live.disconnect();
       else if (v === "saveas") {
         const n = $("#lsave", f).value.trim();
@@ -917,6 +969,7 @@ function liveDialog() {
       renderLiveList();
     });
 }
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function renderLiveList() {
   const box = $("#livelist");
   if (!box) return;
