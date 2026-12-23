@@ -30,7 +30,7 @@ create or replace function public.pixpair_list(p_room text)
 returns table (name text, w int, h int, frames int, source text, rev bigint, updated_at timestamptz)
 language sql stable security definer set search_path = public as $$
   select s.name, s.w, s.h, s.frames, s.source, s.rev, s.updated_at
-  from public.pixpair_sprites s where s.room = p_room order by s.updated_at desc limit 200;
+  from public.pixpair_sprites s where s.room = p_room order by s.updated_at desc limit 500;
 $$;
 
 create or replace function public.pixpair_put(p_room text, p_name text, p_pxl text, p_w int, p_h int, p_frames int, p_source text)
@@ -38,9 +38,9 @@ returns bigint
 language plpgsql security definer set search_path = public as $$
 declare r bigint;
 begin
-  if (select count(*) from public.pixpair_sprites where room = p_room) >= 200
+  if (select count(*) from public.pixpair_sprites where room = p_room) >= 500
      and not exists (select 1 from public.pixpair_sprites where room = p_room and name = p_name) then
-    raise exception 'room is full (200 sprites)';
+    raise exception 'room is full (500 sprites)';
   end if;
   insert into public.pixpair_sprites as s (room, name, pxl, w, h, frames, source)
   values (p_room, p_name, p_pxl, p_w, p_h, p_frames, p_source)
